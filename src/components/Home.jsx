@@ -128,32 +128,62 @@
 
 // export default Home;
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { getAllProducts } from "../api/ProductApi";
 import ProductCard from "./ProductCard";
 import { Link } from "react-router-dom";
+import DropdownFilter from "./DropdownFilter";
 const Home = () => {
   const [products, setProducts] = useState([]);
+  const [filterProduct, setFilterProduct] = useState([]);
   useEffect(() => {
     const fetchProductDatat = async () => {
       try {
         const res = await getAllProducts();
         // console.log(res.data);
         setProducts(res.data);
+        setFilterProduct(res.data);
       } catch (error) {
         console.log(error);
       }
     };
     fetchProductDatat();
   }, []);
+  const uniqueCategory = useMemo(() => {
+    const categories = [...new Set(products.map((item) => item.category))];
+    categories.unshift("All");
+    return categories;
+  },[products]);
+
+  const filterProdctsHandler = useCallback((category) => {
+    if (category === "All") {
+      return setFilterProduct(products);
+    }
+    const filteredProduct = products.filter(
+      (product) => product.category === category,
+    );
+    setFilterProduct(filteredProduct);
+  },[products]);
   return (
     <div className="w-10/12 m-auto py-5">
-    
       {/* <DropdownFilter
-//           uniqueCategories={uniqueCategories}
-//           CategoryHandlerChange={CategoryHandlerChange}
-//           selectedCategory={selectedCategory}
-//         /> */}
+      // uniqueCategories={uniqueCategories}
+      // CategoryHandlerChange={CategoryHandlerChange}
+      // selectedCategory={selectedCategory}
+      /> */}
+      <ul className="flex gap-2 py-2">
+        {uniqueCategory.map((category) => {
+          return (
+            <li
+              key={category}
+              className="border-black border-1 px-2 py-1 cursor-pointer"
+              onClick={() => filterProdctsHandler(category)}
+            >
+              {category}
+            </li>
+          );
+        })}
+      </ul>
       <div className="flex item-center">
         <Link
           to={"/add-product"}
@@ -163,8 +193,8 @@ const Home = () => {
         </Link>
       </div>
       <div className="grid grid-cols-4 gap-5 p-5">
-        {products.map((item) => (
-          <ProductCard key={item.id} item={item} setProducts={setProducts}/>
+        {filterProduct.map((item) => (
+          <ProductCard key={item.id} item={item} setProducts={setProducts} />
         ))}
       </div>
     </div>
