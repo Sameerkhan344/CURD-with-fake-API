@@ -135,43 +135,66 @@ import { Link } from "react-router-dom";
 import DropdownFilter from "./DropdownFilter";
 const Home = () => {
   const [products, setProducts] = useState([]);
-  const [filterProduct, setFilterProduct] = useState([]);
+  const [selectedCategory, setSelectedCategory] = useState("All");
+  // const [filterProduct, setFilterProduct] = useState([]); //for normal home category
   useEffect(() => {
     const fetchProductDatat = async () => {
       try {
         const res = await getAllProducts();
         // console.log(res.data);
         setProducts(res.data);
-        setFilterProduct(res.data);
+        // setFilterProduct(res.data); //for dropdown home category
+        // setFilterProduct(res.data); //for normal home category
       } catch (error) {
         console.log(error);
       }
     };
     fetchProductDatat();
   }, []);
-  const uniqueCategory = useMemo(() => {
-    const categories = [...new Set(products.map((item) => item.category))];
+  // const uniqueCategory = useMemo(() => {
+  //   const categories = [...new Set(products.map((item) => item.category))];
+  //   categories.unshift("All");
+  //   return categories;
+  // },[products]);
+
+  // const filterProdctsHandler = useCallback((category) => {
+  //   if (category === "All") {
+  //     return setFilterProduct(products);
+  //   }
+  //   const filteredProduct = products.filter(
+  //     (product) => product.category === category,
+  //   );
+  //   setFilterProduct(filteredProduct);
+  // },[products]);
+
+  // dropdown filter code
+  const uniqueCategories = useMemo(() => {
+    const categories = [
+      ...new Set(products.map((product) => product.category)),
+    ];
     categories.unshift("All");
     return categories;
-  },[products]);
+  }, [products]);
 
-  const filterProdctsHandler = useCallback((category) => {
-    if (category === "All") {
-      return setFilterProduct(products);
+  //making changeHandler
+  const CategoryHandlerChange = (e) => {
+    setSelectedCategory(e.target.value);
+  };
+  const filterProducts = useMemo(() => {
+    if (selectedCategory === "All") {
+      return products;
     }
-    const filteredProduct = products.filter(
-      (product) => product.category === category,
-    );
-    setFilterProduct(filteredProduct);
-  },[products]);
+    return products.filter((product) => product.category === selectedCategory);
+  }, [products, selectedCategory]);
+  // dropdown filter code
   return (
     <div className="w-10/12 m-auto py-5">
-      {/* <DropdownFilter
-      // uniqueCategories={uniqueCategories}
-      // CategoryHandlerChange={CategoryHandlerChange}
-      // selectedCategory={selectedCategory}
-      /> */}
-      <ul className="flex gap-2 py-2">
+      <DropdownFilter
+        uniqueCategories={uniqueCategories}
+        CategoryHandlerChange={CategoryHandlerChange}
+        selectedCategory={selectedCategory}
+      />
+      {/* <ul className="flex gap-2 py-2">
         {uniqueCategory.map((category) => {
           return (
             <li
@@ -183,8 +206,8 @@ const Home = () => {
             </li>
           );
         })}
-      </ul>
-      <div className="flex item-center">
+      </ul> */}
+      <div className="flex item-center py-3">
         <Link
           to={"/add-product"}
           className="ml-5 px-5 py-1 bg-green-800 text-white rounded-sm font-bold text-center cursor-pointer"
@@ -193,9 +216,13 @@ const Home = () => {
         </Link>
       </div>
       <div className="grid grid-cols-4 gap-5 p-5">
-        {filterProduct.map((item) => (
-          <ProductCard key={item.id} item={item} setProducts={setProducts} />
-        ))}
+        {filterProducts.length === 0 ? (
+          <h1>Loading....</h1>
+        ) : (
+          filterProducts.map((item) => (
+            <ProductCard key={item.id} item={item} setProducts={setProducts} />
+          ))
+        )}
       </div>
     </div>
   );

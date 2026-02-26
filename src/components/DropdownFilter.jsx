@@ -7,17 +7,17 @@ const DropdownFilter = ({
     <div>
       <label>Filter : </label>
       <select
-        // onChange={CategoryHandlerChange}
-        // value={selectedCategory}
+        onChange={CategoryHandlerChange}
+        value={selectedCategory}
         className="border-black border px-5 py-1"
       >
-        {/* {uniqueCategories.map((category) => {
+        {uniqueCategories.map((category) => {
           return (
             <option value={category.name} key={category}>
               {category}
             </option>
           );
-        })} */}
+        })}
       </select>
     </div>
   );
