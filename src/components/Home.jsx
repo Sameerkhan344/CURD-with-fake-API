@@ -128,7 +128,7 @@
 
 // export default Home;
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { getAllProducts } from "../api/ProductApi";
 import ProductCard from "./ProductCard";
 import { Link } from "react-router-dom";
